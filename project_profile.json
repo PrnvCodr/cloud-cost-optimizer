@@ -1,0 +1,16 @@
+{
+  "name": "Food Delivery App",
+  "description": "Food delivery app for 10,000 monthly users.",
+  "budget_inr_per_month": 50000,
+  "tech_stack": {
+    "backend": "Node.js",
+    "database": "PostgreSQL",
+    "menu_image_storage": "Object storage"
+  },
+  "non_functional_requirements": [
+    "Scale during peak ordering hours",
+    "Keep costs low",
+    "Monitor uptime",
+    "Track basic usage analytics"
+  ]
+}

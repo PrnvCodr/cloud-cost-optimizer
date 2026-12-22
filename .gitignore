@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+exported_report.json
+exported_report.html
+OpenText Pre-boarding Training Material - Group A - FY27.pdf

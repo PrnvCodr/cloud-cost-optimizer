@@ -1,0 +1,1 @@
+We are building a food delivery app for 10,000 monthly users with a budget of INR 50,000 per month. The app uses a Node.js backend, PostgreSQL, and object storage for menu images. It needs to scale during peak ordering hours, keep costs low, and monitor uptime and basic usage analytics.

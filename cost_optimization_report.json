@@ -1,0 +1,196 @@
+{
+  "project_name": "Food Delivery App",
+  "billing_month": "2026-12",
+  "analysis": {
+    "total_monthly_cost": 23866.0,
+    "budget": 50000.0,
+    "budget_variance": -26134.0,
+    "is_over_budget": false,
+    "service_costs": {
+      "Compute": 14304.0,
+      "Database": 6971.0,
+      "Storage": 67.5,
+      "Networking": 2093.5,
+      "Monitoring": 430.0
+    },
+    "high_cost_services": {
+      "Compute": 14304.0,
+      "Database": 6971.0,
+      "Networking": 2093.5
+    }
+  },
+  "recommendations": [
+    {
+      "title": "Benchmark the always-on application pool",
+      "service": "Compute",
+      "current_cost": 14304.0,
+      "potential_savings": 1190.4,
+      "recommendation_type": "rightsizing",
+      "description": "Conservative assumption: testing shows the two always-on application instances can use a configuration about 10% less costly while meeting normal and peak-hour response-time and availability targets. The estimated saving applies only to billed application instance-hours for the baseline pool; peak autoscaler capacity is unchanged.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Benchmark the application pool under representative normal traffic and peak-ordering load before changing its configuration.",
+        "If CPU, memory, latency, error rates, and uptime remain within existing targets, test a smaller configuration through a staged rollout.",
+        "Keep the existing peak-scaling behavior available; roll back if capacity or service-level indicators worsen.",
+        "Compare the pool's billed instance-hours and cost over a full billing period to validate the estimated saving."
+      ],
+      "cloud_providers": [
+        "AWS"
+      ],
+      "affected_resource_ids": [
+        "food-app-node-pool"
+      ]
+    },
+    {
+      "title": "Tune temporary peak capacity",
+      "service": "Compute",
+      "current_cost": 14304.0,
+      "potential_savings": 128.0,
+      "recommendation_type": "autoscaling_optimization",
+      "description": "Conservative assumption: reviewing peak-period scaling behavior identifies 10% of temporary instance-hours as avoidable through better scale-in timing or thresholds. Savings are estimated only against temporary peak capacity, not baseline application capacity. Do not reduce capacity needed for ordering surges.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Review peak-ordering traffic, scaling events, queueing, and response-time data to identify temporary capacity that remained idle.",
+        "Adjust scale-in timing or scaling thresholds gradually, preserving headroom for sudden demand increases.",
+        "Exercise the revised behavior during a representative peak and confirm error rates, latency, and uptime remain acceptable.",
+        "Verify the change reduces billed peak-capacity instance-hours without worsening order completion or scaling responsiveness."
+      ],
+      "cloud_providers": [
+        "AWS"
+      ],
+      "affected_resource_ids": [
+        "food-app-peak-autoscaler"
+      ]
+    },
+    {
+      "title": "Benchmark the PostgreSQL primary configuration",
+      "service": "Database",
+      "current_cost": 6971.0,
+      "potential_savings": 669.6,
+      "recommendation_type": "rightsizing",
+      "description": "Conservative assumption: workload benchmarking supports a primary database configuration about 10% less costly without compromising query latency or peak-ordering throughput. The estimate applies only to the primary instance-hours; storage and backups are unchanged. Eligibility depends on measured database headroom and the ability to roll back safely.",
+      "implementation_effort": "medium",
+      "risk_level": "high",
+      "steps": [
+        "Measure database CPU, memory pressure, connections, query latency, and write activity during both ordinary and peak ordering periods.",
+        "Test a smaller primary configuration in a representative environment or controlled maintenance window, using realistic traffic where feasible.",
+        "Confirm transaction latency, error rates, recovery procedures, and application behavior before applying a production change.",
+        "Use a staged change with a documented rollback plan, then validate uptime and billed primary instance-hours over a full billing period."
+      ],
+      "cloud_providers": [
+        "Azure"
+      ],
+      "affected_resource_ids": [
+        "food-postgres-primary"
+      ]
+    },
+    {
+      "title": "Review backup retention against recovery needs",
+      "service": "Database",
+      "current_cost": 6971.0,
+      "potential_savings": 22.5,
+      "recommendation_type": "retention_optimization",
+      "description": "Conservative assumption: reducing retained backup storage by 30% is permitted by the app's recovery objectives and applicable retention obligations. The estimated saving is limited to backup storage; shorter retention reduces the window for restoring older data, so eligibility must be confirmed with service owners first.",
+      "implementation_effort": "low",
+      "risk_level": "medium",
+      "steps": [
+        "Confirm recovery-point and recovery-time objectives, business requirements, and any legal or operational retention obligations.",
+        "Review backup age and restore history, and identify backups that can safely age out under the approved policy.",
+        "Change only the retention policy for the listed backup storage resource; preserve the required recent recovery points.",
+        "Test a restore from a retained backup and verify backup storage consumption and billed backup cost after the policy takes effect."
+      ],
+      "cloud_providers": [
+        "Azure"
+      ],
+      "affected_resource_ids": [
+        "food-postgres-backups"
+      ]
+    },
+    {
+      "title": "Reduce menu-image storage through measured optimization",
+      "service": "Storage",
+      "current_cost": 67.5,
+      "potential_savings": 10.0,
+      "recommendation_type": "data_optimization",
+      "description": "Conservative assumption: validating image resizing and compression reduces stored menu-image capacity by 20% without degrading visual quality. The estimate applies only to object storage capacity; it does not assume fewer image reads or lower request charges. Keep originals where needed for reprocessing.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Sample menu images and establish acceptable image-quality and display-size requirements with the product team.",
+        "Test resizing and compression on a representative set, retaining originals until output quality and rollback procedures are verified.",
+        "Apply the approved transformation to eligible stored images and ensure newly uploaded images follow the same process.",
+        "Check rendered images across relevant devices, confirm upload and retrieval behavior, and compare billed storage capacity after processing."
+      ],
+      "cloud_providers": [
+        "GCP"
+      ],
+      "affected_resource_ids": [
+        "food-menu-images"
+      ]
+    },
+    {
+      "title": "Compress eligible API responses to reduce egress",
+      "service": "Networking",
+      "current_cost": 2093.5,
+      "potential_savings": 48.0,
+      "recommendation_type": "traffic_optimization",
+      "description": "Conservative assumption: response compression reduces the billed internet transfer represented by this resource by 5%; the estimate does not count image-request savings or changes to storage. Eligibility depends on response formats and client compatibility. Compression can add application work, so monitor latency and compute use before broad rollout.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Measure response sizes and identify compressible API responses, excluding formats that are already compressed or unsuitable.",
+        "Enable compression for a limited set of routes and confirm supported clients handle the responses correctly.",
+        "Monitor API latency, errors, and application capacity during ordinary and peak ordering periods; disable the change if performance or uptime worsens.",
+        "Compare billed internet data transfer for the listed resource over a representative period to validate savings."
+      ],
+      "cloud_providers": [
+        "GCP"
+      ],
+      "affected_resource_ids": [
+        "food-user-egress"
+      ]
+    },
+    {
+      "title": "Filter noisy logs with open-source Vector",
+      "service": "Monitoring",
+      "current_cost": 430.0,
+      "potential_savings": 28.0,
+      "recommendation_type": "open_source",
+      "description": "Evaluate Vector, open-source log-processing software, to remove duplicate or low-value log events before ingestion while preserving error, security, and diagnostic records. Conservative assumption: eligible log volume falls 20%, reducing this resource's ingestion cost by ₹48 per month; reserve ₹20 per month as an equivalent allowance for hosting and ongoing operations, for an estimated net saving of ₹28. Use existing capacity only if measurements confirm headroom; otherwise reassess the hosting cost before proceeding. Filtering can reduce diagnostic detail.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Inventory log sources and retention or audit requirements, then identify repetitive low-value events that can be filtered without losing essential troubleshooting information.",
+        "Pilot Vector with a sampled log stream and compare retained errors, security-relevant events, and diagnostic usefulness against the current stream.",
+        "Account for ongoing hosting, maintenance, and operational effort; proceed only if measured headroom exists or total recurring costs remain below the expected ingestion savings.",
+        "Roll out filtering gradually with a bypass or rollback path, and monitor log completeness, application uptime, and ingestion volume.",
+        "Validate the net monthly saving using actual ingestion charges and hosting and operations costs; revise or remove the filter if the allowance is exceeded."
+      ],
+      "cloud_providers": [
+        "AWS"
+      ],
+      "affected_resource_ids": [
+        "food-app-logs"
+      ]
+    }
+  ],
+  "summary": {
+    "total_potential_savings": 1946.0,
+    "savings_percentage": 8.15,
+    "projected_monthly_cost": 21920.0,
+    "projected_budget_variance": -28080.0,
+    "recommendations_count": 7,
+    "high_impact_recommendations": 0,
+    "counted_recommendations": [
+      "Benchmark the always-on application pool",
+      "Benchmark the PostgreSQL primary configuration",
+      "Reduce menu-image storage through measured optimization",
+      "Compress eligible API responses to reduce egress",
+      "Filter noisy logs with open-source Vector"
+    ],
+    "savings_method": "The largest estimated savings per service is counted once.",
+    "billing_source": "Synthetic"
+  }
+}
