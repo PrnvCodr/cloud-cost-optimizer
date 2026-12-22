@@ -57,7 +57,7 @@ Budget variance is monthly cost minus budget. A positive value indicates an over
 
 The CLI validates all three LLM responses against the JSON Schema Draft 2020-12 definitions in [schemas.py](schemas.py). Python checks rules that depend on multiple records, such as matching the billing month, covering all five service categories, and bounding savings by affected resource costs. Invalid JSON or validation failures receive up to two corrective retries. The CLI saves the output files after all three LLM stages succeed.
 
-If AI Credits repeatedly returns HTTP 500 for GPT-OSS, try `LLM_MODEL=openai/gpt-6-luna` in `.env` and rerun option **2**.
+The included AI Credits configuration uses `openai/gpt-6-luna`, which successfully completed a live end-to-end validation on December 22, 2026. The same run with GPT-OSS encountered a provider HTTP 500 during billing generation. If your configured model returns an HTTP error, check provider status or choose another available model that supports structured JSON output in `.env`, then rerun option **2**.
 
 ## Tests
 
