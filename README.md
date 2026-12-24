@@ -32,6 +32,10 @@ python cost_optimizer.py
 
 To try the included example, start with option **2**. The [food delivery description](project_description.txt) specifies 10,000 monthly users, a ₹50,000 monthly budget, a Node.js backend, PostgreSQL, object storage, and uptime monitoring.
 
+### Demo
+
+The [two-minute silent walkthrough](demo/Cloud_Cost_Optimizer_Demo.mp4) shows screenshots of the running CLI and the exported HTML report, with on-screen captions for each step. To follow the sample offline, choose **3** to view recommendations and **4** to export the report.
+
 ### Provider-specific billing
 
 The default run generates a cloud-agnostic bill. For provider-specific billing, select a mode when starting the CLI, then choose **2**.
